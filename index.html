@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RPO Monitoring Alfamart - Offline</title>
+<style>
+:root{--red:#c8102e;--red2:#a70d25;--ink:#20242b;--muted:#68707d;--line:#e5e7eb;--bg:#f4f5f7;--green:#16834a;--amber:#b7791f;--blue:#2563eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Arial,Helvetica,sans-serif}
+header{background:linear-gradient(120deg,var(--red),#8e0b22);color:white;padding:22px max(18px,calc((100% - 1180px)/2));}
+.brand{font-weight:800;letter-spacing:.5px;font-size:13px}.headrow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h1{margin:7px 0 3px;font-size:25px}.sub{opacity:.9}
+main{max-width:1180px;margin:20px auto;padding:0 16px 40px}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+button,.btn,select,input{font:inherit}button,.btn{border:0;border-radius:9px;padding:10px 14px;cursor:pointer;font-weight:700;background:var(--red);color:white}button:hover,.btn:hover{background:var(--red2)}button.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}button.danger{background:#fff;color:#b42318;border:1px solid #f1b7b2}
+.monthbox{display:flex;align-items:center;gap:8px;background:white;border:1px solid var(--line);padding:6px 10px;border-radius:10px}.monthbox input{border:0;outline:0;padding:5px;background:transparent}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.card{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;box-shadow:0 2px 8px #11100008;cursor:pointer;transition:.15s}.card:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:0 5px 14px #11100012}.card:focus{outline:2px solid var(--red);outline-offset:2px}.klabel{color:var(--muted);font-size:12px;font-weight:700}.kvalue{font-size:27px;font-weight:800;margin-top:5px}.green{color:var(--green)}.amber{color:var(--amber)}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;margin-bottom:16px;overflow:hidden}.panelhead{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.panelhead h2{font-size:16px;margin:0}.panelbody{padding:16px}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{font-size:11px;color:var(--muted);background:#fafafa;text-transform:uppercase;letter-spacing:.3px}td{font-size:13px}.week{display:inline-flex;width:25px;height:25px;border-radius:7px;align-items:center;justify-content:center;background:#edf0f3;color:#98a0aa;font-weight:700;margin-right:3px}.week.done{background:#e2f4e9;color:var(--green)}.status{font-size:11px;font-weight:800;padding:5px 8px;border-radius:20px}.status.ok{background:#e2f4e9;color:var(--green)}.status.mid{background:#fff3d9;color:var(--amber)}.status.no{background:#fee9e7;color:#b42318}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select{width:100%;padding:10px;border:1px solid #d8dce2;border-radius:8px;background:white;outline-color:var(--red)}.formactions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.hint{font-size:12px;color:var(--muted);margin-top:9px}.records td:last-child{white-space:normal}.action{padding:6px 9px;font-size:12px;margin:2px}.empty{text-align:center;color:var(--muted);padding:25px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+#notice{display:none;margin-bottom:12px;padding:10px 12px;border-radius:9px;background:#e2f4e9;color:#166534}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}h1{font-size:21px}.kvalue{font-size:23px}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d71920">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+<header>
+ <div class="headrow"><div><div class="brand">ALFAMART • LABUAN BAJO</div><h1>RPO MONITORING AREA</h1><div class="sub">Rencana Pengunjungan Outlet · Aplikasi Offline</div></div><div style="font-weight:700;font-size:12px">● DATA TERSIMPAN DI PERANGKAT</div></div>
+</header>
+<main>
+ <div class="toolbar">
+  <div class="monthbox"><b>Periode</b><input id="period" type="month"></div>
+  <button id="newBtn">+ Input RPO</button>
+  <button class="secondary" id="exportBtn">Export Excel (CSV)</button>
+  <button class="secondary" id="backupBtn">Backup Data</button>
+  <button class="secondary" id="restoreBtn">Restore Data</button>
+  <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+ </div>
+ <div id="notice"></div><div id="storageStatus" style="font-size:12px;color:#166534;margin:-5px 0 14px">● Penyimpanan lokal aktif</div>
+ <section class="grid">
+  <div class="card" role="button" tabindex="0" title="Lihat monitoring toko" onclick="goTo('summaryPanel')" onkeydown="cardKey(event,'summaryPanel')"><div class="klabel">TOTAL TOKO</div><div class="kvalue" id="totalStores">14</div></div>
+  <div class="card" role="button" tabindex="0" title="Lihat target RPO" onclick="goTo('summaryPanel')" onkeydown="cardKey(event,'summaryPanel')"><div class="klabel">TARGET RPO BULANAN</div><div class="kvalue" id="targetTotal">28</div></div>
+  <div class="card" role="button" tabindex="0" title="Lihat toko tercapai" onclick="showAchieved()" onkeydown="cardKey(event,'achieved')"><div class="klabel">TOKO TERCAPAI</div><div class="kvalue green" id="achieved">0</div></div>
+  <div class="card" role="button" tabindex="0" title="Lihat riwayat RPO" onclick="goTo('historyPanel')" onkeydown="cardKey(event,'historyPanel')"><div class="klabel">TOTAL RPO DIBUAT</div><div class="kvalue" id="totalRpo">0</div></div>
+ </section>
+ <section class="panel" id="summaryPanel">
+  <div class="panelhead"><h2>Monitoring RPO per Toko</h2><span class="klabel">Target minimal 2 RPO / toko / bulan</span></div>
+  <div class="tablewrap"><table><thead><tr><th>Kode & Nama Toko</th><th>Week 1</th><th>Week 2</th><th>Week 3</th><th>Week 4</th><th>Week 5</th><th>Total RPO</th><th>Status</th></tr></thead><tbody id="summaryBody"></tbody></table></div>
+ </section>
+ <section class="panel" id="formPanel" style="display:none">
+  <div class="panelhead"><h2 id="formTitle">Input RPO Baru</h2><button class="secondary" id="closeForm">Tutup</button></div>
+  <div class="panelbody">
+   <form id="rpoForm">
+    <input type="hidden" id="recordId">
+    <div class="formgrid">
+     <div class="field"><label>Tanggal RPO</label><input type="date" id="rpoDate" required></div>
+     <div class="field"><label>Pilih Toko</label><div style="display:flex;gap:7px"><select id="store" required style="flex:1;min-width:0"></select><button type="button" class="secondary" id="addStoreBtn">+ Tambah Toko</button></div></div>
+     <div class="field" style="grid-column:1/-1;background:#f7f8fa;padding:12px;border-radius:8px;color:#68707d">Realisasi Cash Opname dan Z51 dapat ditandai setelah RPO dibuat, melalui centang pada tabel riwayat.</div>
+    </div>
+    <div class="hint" id="weekHint">Minggu ke- akan dihitung otomatis berdasarkan tanggal RPO.</div>
+    <div class="formactions"><button type="submit">Simpan RPO</button><button type="button" class="secondary" id="cancelForm">Batal</button></div>
+   </form>
+  </div>
+ </section>
+ <section class="panel" id="realizationPanel">
+  <div class="panelhead"><h2>Realisasi RPO</h2><span class="klabel">Klik centang setelah Cash Opname atau Z51 direalisasikan</span></div>
+  <div class="tablewrap"><table><thead><tr><th>Tanggal RPO</th><th>Toko</th><th>Cash Opname</th><th>Z51</th></tr></thead><tbody id="realizationBody"></tbody></table></div>
+  <div class="empty" id="emptyRealization">Belum ada RPO yang dibuat pada periode ini.</div>
+ </section>
+ <section class="panel" id="historyPanel">
+  <div class="panelhead"><h2>Riwayat RPO & Realisasi</h2><span class="klabel" id="recordCount">0 data</span></div>
+  <div class="tablewrap"><table class="records"><thead><tr><th>Tanggal</th><th>Minggu</th><th>Kode Toko</th><th>Nama Toko</th><th>Realisasi Cash Opname</th><th>Realisasi Z51</th><th>Aksi</th></tr></thead><tbody id="recordsBody"></tbody></table></div>
+  <div class="empty" id="emptyRecords">Belum ada data RPO pada periode ini.</div>
+ </section>
+ <footer>RPO Monitoring Alfamart · Offline · Data tersimpan pada browser perangkat ini</footer>
+</main>
+<script>
+const BASE_STORES=[
+ ["U861","LBJ. BATU CERMIN"],["U862","LBJ. MARINA KOMODO"],["U863","LBJ. TRANS FLORES"],["U865","LBJ. FRANS NALA"],
+ ["U878","LBJ. SOEKARNO HATTA"],["U879","LBJ. EXOTIC"],["U974","LBJ. GORONTALO"],["U975","LBJ. LEMBOR"],
+ ["U997","LBJ. WAE KELAMBU"],["UA32","LBJ. LANCANG"],["UA53","LBJ. NGGORANG"],["UB16","LBJ. GABRIEL GAMPUR"],
+ ["UE10","LBJ. BDR KOMODO"],["UG32","LBJ. MAWATU"]
+];
+const KEY="rpo_monitoring_alfamart_v1";
+const STORE_KEY="rpo_monitoring_alfamart_stores_v1";
+let customStores=loadStores();
+let STORES=[...BASE_STORES,...customStores];
+let records=load();
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
+function loadStores(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||"[]")}catch(e){return []}}
+
+// IndexedDB menjadi penyimpanan utama agar data lebih tahan saat browser ditutup.
+const DB_NAME="RPO_Monitoring_Alfamart_DB", DB_VERSION=1;
+let dbReady=null;
+function openDatabase(){
+ if(!("indexedDB" in window)) return Promise.reject(new Error("IndexedDB tidak tersedia di browser ini."));
+ if(dbReady)return dbReady;
+ dbReady=new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB_NAME,DB_VERSION);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("appdata"))db.createObjectStore("appdata");};
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error||new Error("Gagal membuka database lokal."));
+ });
+ return dbReady;
+}
+async function dbGet(key){
+ const db=await openDatabase();
+ return new Promise((resolve,reject)=>{const tx=db.transaction("appdata","readonly");const req=tx.objectStore("appdata").get(key);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+}
+async function dbSet(key,value){
+ const db=await openDatabase();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction("appdata","readwrite");
+  tx.objectStore("appdata").put(value,key);
+  tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error("Gagal menyimpan data."));tx.onabort=()=>reject(tx.error||new Error("Penyimpanan dibatalkan."));
+ });
+}
+function setStorageStatus(message,ok=true){
+ const el=$("storageStatus");if(!el)return;el.textContent=(ok?"● ":"⚠ ")+message;el.style.color=ok?"#166534":"#b42318";
+}
+function persist(){
+ const data=JSON.stringify(records);
+ try{localStorage.setItem(KEY,data);}catch(e){setStorageStatus("Penyimpanan browser dibatasi. Gunakan Backup Data.",false);}
+ dbSet("records",records).then(()=>setStorageStatus("Data tersimpan aman di perangkat ini.")).catch(e=>setStorageStatus("Gagal menyimpan permanen: "+e.message+". Segera lakukan Backup Data.",false));
+}
+function persistStores(){
+ try{localStorage.setItem(STORE_KEY,JSON.stringify(customStores));}catch(e){}
+ dbSet("customStores",customStores).then(()=>setStorageStatus("Data toko tersimpan di perangkat ini.")).catch(e=>setStorageStatus("Gagal menyimpan daftar toko: "+e.message,false));
+ STORES=[...BASE_STORES,...customStores];refreshStoreOptions();render();
+}
+async function restoreLocalDatabase(){
+ try{
+  const savedRecords=await dbGet("records");
+  const savedStores=await dbGet("customStores");
+  if(Array.isArray(savedRecords))records=savedRecords;
+  else await dbSet("records",records); // migrasi data lama dari localStorage
+  if(Array.isArray(savedStores))customStores=savedStores;
+  else await dbSet("customStores",customStores);
+  STORES=[...BASE_STORES,...customStores];
+  refreshStoreOptions();render();
+  setStorageStatus("Database lokal aktif — data tersimpan di perangkat ini.");
+ }catch(e){
+  setStorageStatus("Mode cadangan browser aktif. Jangan hapus data browser; lakukan Backup Data rutin.",false);
+ }
+}
+function currentMonth(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+function weekOf(dateStr){const d=new Date(dateStr+"T12:00:00");return Math.min(5,Math.ceil(d.getDate()/7))}
+function rupiah(n){return n===null||n===undefined||n===""?"–":new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0)}
+function monthRecords(){const p=$("period").value;return records.filter(r=>r.date.slice(0,7)===p)}
+function storeName(code){return (STORES.find(s=>s[0]===code)||[code,code])[1]}
+function notify(msg){$("notice").textContent=msg;$("notice").style.display="block";setTimeout(()=>$("notice").style.display="none",3000)}
+function goTo(id){$(id).scrollIntoView({behavior:"smooth",block:"start"});}
+function cardKey(e,target){if(e.key==="Enter"||e.key===" "){e.preventDefault();if(target==="achieved")showAchieved();else goTo(target);}}
+function showAchieved(){goTo("summaryPanel");notify("Status toko tercapai ditampilkan pada tabel monitoring (target minimal 2 RPO).");}
+function refreshStoreOptions(selected=""){const select=$("store");if(!select)return;select.innerHTML='<option value="">Pilih toko</option>'+STORES.map(s=>`<option value="${s[0]}">${s[0]} - ${s[1]}</option>`).join("");if(selected)select.value=selected;}
+function addStore(){
+ const code=prompt("Masukkan kode toko baru (contoh: UH01):");if(code===null)return;
+ const cleanCode=code.trim().toUpperCase();if(!cleanCode){alert("Kode toko wajib diisi.");return;}
+ if(STORES.some(s=>s[0].toUpperCase()===cleanCode)){alert("Kode toko sudah terdaftar.");return;}
+ const name=prompt("Masukkan nama toko:");if(name===null)return;
+ const cleanName=name.trim();if(!cleanName){alert("Nama toko wajib diisi.");return;}
+ customStores.push([cleanCode,cleanName]);persistStores();$("store").value=cleanCode;notify("Toko "+cleanCode+" berhasil ditambahkan.");
+}
+function render(){
+ const list=monthRecords(), counts={};STORES.forEach(s=>counts[s[0]]=[0,0,0,0,0]);
+ list.forEach(r=>{if(counts[r.store])counts[r.store][weekOf(r.date)-1]++});
+ let achieved=0;
+ $("summaryBody").innerHTML=STORES.map(s=>{
+  const weeks=counts[s[0]],total=weeks.reduce((a,b)=>a+b,0);if(total>=2)achieved++;
+  const status=total>=2?'<span class="status ok">TERCAPAI</span>':total===1?'<span class="status mid">PROSES</span>':'<span class="status no">BELUM</span>';
+  return `<tr><td><b>${s[0]}</b><br><span style="color:#68707d">${s[1]}</span></td>${weeks.map(n=>`<td><span class="week ${n?'done':''}" title="${n} RPO">${n||"–"}</span></td>`).join("")}<td><b>${total}</b> / 2</td><td>${status}</td></tr>`;
+ }).join("");
+ $("totalStores").textContent=STORES.length;$("targetTotal").textContent=STORES.length*2;$("achieved").textContent=achieved;$("totalRpo").textContent=list.length;
+ const sorted=[...list].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt-a.createdAt);
+ $("recordsBody").innerHTML=sorted.map(r=>`<tr><td>${r.date}</td><td>Week ${weekOf(r.date)}</td><td><b>${r.store}</b></td><td>${storeName(r.store)}</td><td><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${r.cashDone?"checked":""} onchange="toggleRealization('${r.id}','cashDone',this.checked)"> Cash Opname</label></td><td><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" ${r.z51Done?"checked":""} onchange="toggleRealization('${r.id}','z51Done',this.checked)"> Z51</label></td><td><button class="action secondary" onclick="editRecord('${r.id}')">Edit</button><button class="action danger" onclick="deleteRecord('${r.id}')">Hapus</button></td></tr>`).join("");
+ $("recordCount").textContent=list.length+" data";$("emptyRecords").style.display=list.length?"none":"block";
+ $("realizationBody").innerHTML=sorted.map(r=>`<tr><td>${r.date}</td><td><b>${r.store}</b><br><span style="color:#68707d">${storeName(r.store)}</span></td><td><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" ${r.cashDone?"checked":""} onchange="toggleRealization('${r.id}','cashDone',this.checked)"> <span class="status ${r.cashDone?"ok":"mid"}">${r.cashDone?"TERLAKSANA":"BELUM"}</span></label></td><td><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" ${r.z51Done?"checked":""} onchange="toggleRealization('${r.id}','z51Done',this.checked)"> <span class="status ${r.z51Done?"ok":"mid"}">${r.z51Done?"TERLAKSANA":"BELUM"}</span></label></td></tr>`).join("");
+ $("emptyRealization").style.display=list.length?"none":"block";
+}
+function showForm(edit){$("formPanel").style.display="block";$("formPanel").scrollIntoView({behavior:"smooth",block:"start"});$("formTitle").textContent=edit?"Edit RPO":"Input RPO Baru"}
+function clearForm(){$("rpoForm").reset();$("recordId").value="";$("rpoDate").value=new Date().toISOString().slice(0,10);$("weekHint").textContent="Minggu ke-"+weekOf($("rpoDate").value)+" akan dihitung otomatis berdasarkan tanggal RPO."}
+function editRecord(id){const r=records.find(x=>x.id===id);if(!r)return;showForm(true);$("recordId").value=r.id;$("rpoDate").value=r.date;$("store").value=r.store;$("weekHint").textContent="RPO ini tercatat pada Week "+weekOf(r.date)+"."}
+function toggleRealization(id,field,checked){const r=records.find(x=>x.id===id);if(!r)return;r[field]=checked;persist();render();notify((field==="cashDone"?"Realisasi Cash Opname":"Realisasi Z51")+(checked?" ditandai selesai.":" dibatalkan."))}
+function deleteRecord(id){if(!confirm("Hapus data RPO ini?"))return;records=records.filter(r=>r.id!==id);persist();render();notify("Data RPO berhasil dihapus.")}
+refreshStoreOptions();
+$("addStoreBtn").onclick=addStore;
+$("period").value=currentMonth();$("rpoDate").value=new Date().toISOString().slice(0,10);
+$("period").addEventListener("change",render);
+$("newBtn").onclick=()=>{clearForm();showForm(false)};
+$("closeForm").onclick=$("cancelForm").onclick=()=>{$("formPanel").style.display="none"};
+$("rpoDate").addEventListener("change",()=>{$("weekHint").textContent=$("rpoDate").value?"Minggu ke-"+weekOf($("rpoDate").value)+" akan dihitung otomatis.":""});
+$("rpoForm").addEventListener("submit",e=>{
+ e.preventDefault();const id=$("recordId").value,date=$("rpoDate").value,store=$("store").value;
+ if(date.slice(0,7)!==$("period").value){alert("Tanggal RPO harus sesuai periode bulan yang sedang dipilih.");return}
+ const item={id:id||("rpo_"+Date.now()+"_"+Math.random().toString(16).slice(2)),date,store,cashDone:id?(records.find(r=>r.id===id)?.cashDone||false):false,z51Done:id?(records.find(r=>r.id===id)?.z51Done||false):false,createdAt:Date.now()};
+ if(id){const i=records.findIndex(r=>r.id===id);if(i>=0)records[i]=item}else records.push(item);
+ persist();render();$("formPanel").style.display="none";clearForm();notify(id?"Perubahan RPO disimpan.":"RPO berhasil disimpan dan dihitung sebagai kunjungan.");
+});
+$("exportBtn").onclick=()=>{
+ const rows=[["Tanggal","Minggu","Kode Toko","Nama Toko","Realisasi Cash Opname","Realisasi Z51"],...monthRecords().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>[r.date,"Week "+weekOf(r.date),r.store,storeName(r.store),r.cashDone?"Selesai":"Belum",r.z51Done?"Selesai":"Belum"])];
+ const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});download(blob,"RPO_"+$("period").value+".csv");notify("File rekap CSV berhasil dibuat.");
+};
+function download(blob,name){const a=document.createElement("a");const u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$("backupBtn").onclick=()=>download(new Blob([JSON.stringify({app:"RPO Monitoring Alfamart",version:2,exportedAt:new Date().toISOString(),records,customStores},null,2)],{type:"application/json"}),"Backup_RPO_Alfamart.json");
+$("restoreBtn").onclick=()=>$("restoreFile").click();
+$("restoreFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data.records))throw new Error("Format backup tidak valid");if(!confirm("Restore akan mengganti seluruh data lokal saat ini. Lanjutkan?"))return;records=data.records;customStores=Array.isArray(data.customStores)?data.customStores:[];try{localStorage.setItem(STORE_KEY,JSON.stringify(customStores));}catch(e){};STORES=[...BASE_STORES,...customStores];persist();await dbSet("customStores",customStores);refreshStoreOptions();render();notify("Backup berhasil dipulihkan.");}catch(err){alert("Gagal membaca file backup: "+err.message)}e.target.value=""};
+render();
+restoreLocalDatabase();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => {
+    const el = document.getElementById('storageStatus');
+    if (el) { el.textContent = '⚠ Mode offline belum siap: ' + err.message; el.style.color = '#b42318'; }
+  }));
+}
+</script>
+</body>
+</html>
